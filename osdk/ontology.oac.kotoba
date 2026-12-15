@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-1399
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.nonwoventechnicaltextilesplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-1399")
+  (:iri-base "https://itonami.cloud/ns/nonwoven-technical-textiles-plant-operations#")
+
+  (class :nonwoven-technical-textiles-plant-operations/FabricProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:nonwoven-technical-textiles-plant-operations/DomainGovernedArtifact])
+    (:primary-key :nonwoven-technical-textiles-plant-operations/batchId)
+    (:required [:nonwoven-technical-textiles-plant-operations/batchId :nonwoven-technical-textiles-plant-operations/formingMethod :nonwoven-technical-textiles-plant-operations/bondingMethod :nonwoven-technical-textiles-plant-operations/fiberComposition :nonwoven-technical-textiles-plant-operations/targetBasisWeightGsm :nonwoven-technical-textiles-plant-operations/targetTensileStrengthKn :nonwoven-technical-textiles-plant-operations/productionTimestamp :nonwoven-technical-textiles-plant-operations/phaseId])
+    (:invariant "Advisor recommendations must always be logged to the AuditLedgerEntry before being applied to a FabricProductionBatch.")
+    (:meaning "LLM-driven advisory actor that recommends production parameters and quality thresholds for nonwoven/felt fabric manufacturing under ISIC 139"))
+
+  (class :nonwoven-technical-textiles-plant-operations/QualityMeasurement
+    (:extends [:kotoba/Resource])
+    (:implements [:nonwoven-technical-textiles-plant-operations/DomainGovernedArtifact])
+    (:primary-key :nonwoven-technical-textiles-plant-operations/measurementId)
+    (:required [:nonwoven-technical-textiles-plant-operations/measurementId :nonwoven-technical-textiles-plant-operations/testType :nonwoven-technical-textiles-plant-operations/measuredValue :nonwoven-technical-textiles-plant-operations/toleranceBand :nonwoven-technical-textiles-plant-operations/passFlag :nonwoven-technical-textiles-plant-operations/measuredAt :nonwoven-technical-textiles-plant-operations/operatorId :nonwoven-technical-textiles-plant-operations/batchId])
+    (:invariant "No PlantOperationPhase may transition to 'completed' without a corresponding GovernorDecision recorded in the AuditLedgerEntry.")
+    (:meaning "Independent Governor implemented as a langgraph-clj StateGraph that enforces phase transitions and quality gates for plant operations."))
+
+  (class :nonwoven-technical-textiles-plant-operations/ProductionLine
+    (:extends [:kotoba/Resource])
+    (:implements [:nonwoven-technical-textiles-plant-operations/DomainGovernedArtifact])
+    (:primary-key :nonwoven-technical-textiles-plant-operations/lineId)
+    (:required [:nonwoven-technical-textiles-plant-operations/lineId :nonwoven-technical-textiles-plant-operations/lineName :nonwoven-technical-textiles-plant-operations/formingCapability :nonwoven-technical-textiles-plant-operations/maxThroughputKgh :nonwoven-technical-textiles-plant-operations/isOperational :nonwoven-technical-textiles-plant-operations/lastMaintenanceAt :nonwoven-technical-textiles-plant-operations/batchId])
+    (:invariant "Every FabricProductionBatch with status 'dispatched' must have at least one QualityMeasurement of each testType with passFlag=true.")
+    (:meaning "Domain invariant ensuring that a FabricProductionBatch cannot be dispatched unless all QualityMeasurements have passFlag=true."))
+
+  (class :nonwoven-technical-textiles-plant-operations/RawMaterialLot
+    (:extends [:kotoba/Resource])
+    (:implements [:nonwoven-technical-textiles-plant-operations/DomainGovernedArtifact])
+    (:primary-key :nonwoven-technical-textiles-plant-operations/lotId)
+    (:required [:nonwoven-technical-textiles-plant-operations/lotId :nonwoven-technical-textiles-plant-operations/materialType :nonwoven-technical-textiles-plant-operations/supplierName :nonwoven-technical-textiles-plant-operations/quantityKg :nonwoven-technical-textiles-plant-operations/receivedAt :nonwoven-technical-textiles-plant-operations/traceabilityCode :nonwoven-technical-textiles-plant-operations/batchId])
+    (:invariant "Every FabricProductionBatch must be linked to at least one RawMaterialLot via batchConsumesLot before production commences.")
+    (:meaning "Enforces end-to-end material traceability from RawMaterialLot through FabricProductionBatch to final dispatch."))
+
+  (class :nonwoven-technical-textiles-plant-operations/PlantOperationPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:nonwoven-technical-textiles-plant-operations/DomainGovernedArtifact])
+    (:primary-key :nonwoven-technical-textiles-plant-operations/phaseId)
+    (:required [:nonwoven-technical-textiles-plant-operations/phaseId :nonwoven-technical-textiles-plant-operations/phaseName :nonwoven-technical-textiles-plant-operations/state :nonwoven-technical-textiles-plant-operations/startedAt :nonwoven-technical-textiles-plant-operations/completedAt :nonwoven-technical-textiles-plant-operations/governorDecision])
+    (:invariant "Each AuditLedgerEntry.ledgerHash must incorporate the hash of the immediately preceding entry, forming a tamper-evident chain.")
+    (:meaning "Guarantees immutability and ordering of the audit trail via cryptographic hash chaining."))
+
+  (class :nonwoven-technical-textiles-plant-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:nonwoven-technical-textiles-plant-operations/DomainGovernedArtifact])
+    (:primary-key :nonwoven-technical-textiles-plant-operations/entryId)
+    (:required [:nonwoven-technical-textiles-plant-operations/entryId :nonwoven-technical-textiles-plant-operations/actorId :nonwoven-technical-textiles-plant-operations/actionDescription :nonwoven-technical-textiles-plant-operations/recordedAt :nonwoven-technical-textiles-plant-operations/ledgerHash :nonwoven-technical-textiles-plant-operations/phaseId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only audit record capturing a state transition or decision made by the Governor or Advisor."))
+
+  (relation :nonwoven-technical-textiles-plant-operations/batchProducedOnLine
+    (:from :nonwoven-technical-textiles-plant-operations/FabricProductionBatch)
+    (:to :nonwoven-technical-textiles-plant-operations/ProductionLine)
+    (:foreign-key :nonwoven-technical-textiles-plant-operations/batchId))
+
+  (relation :nonwoven-technical-textiles-plant-operations/batchHasMeasurement
+    (:from :nonwoven-technical-textiles-plant-operations/FabricProductionBatch)
+    (:to :nonwoven-technical-textiles-plant-operations/QualityMeasurement)
+    (:foreign-key :nonwoven-technical-textiles-plant-operations/batchId))
+
+  (relation :nonwoven-technical-textiles-plant-operations/batchConsumesLot
+    (:from :nonwoven-technical-textiles-plant-operations/FabricProductionBatch)
+    (:to :nonwoven-technical-textiles-plant-operations/RawMaterialLot)
+    (:foreign-key :nonwoven-technical-textiles-plant-operations/batchId))
+
+  (relation :nonwoven-technical-textiles-plant-operations/phaseCoversBatch
+    (:from :nonwoven-technical-textiles-plant-operations/PlantOperationPhase)
+    (:to :nonwoven-technical-textiles-plant-operations/FabricProductionBatch)
+    (:foreign-key :nonwoven-technical-textiles-plant-operations/phaseId))
+
+  (relation :nonwoven-technical-textiles-plant-operations/phaseRecordedInLedger
+    (:from :nonwoven-technical-textiles-plant-operations/PlantOperationPhase)
+    (:to :nonwoven-technical-textiles-plant-operations/AuditLedgerEntry)
+    (:foreign-key :nonwoven-technical-textiles-plant-operations/phaseId))
+
+  (action :nonwoven-technical-textiles-plant-operations/initiate-production-batch
+    (:target :nonwoven-technical-textiles-plant-operations/FabricProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new production batch with target quality parameters and assigns it to a production line."))
+
+  (action :nonwoven-technical-textiles-plant-operations/record-quality-measurement
+    (:target :nonwoven-technical-textiles-plant-operations/QualityMeasurement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a tensile-strength or basis-weight measurement against a batch and evaluates pass/fail."))
+
+  (action :nonwoven-technical-textiles-plant-operations/advance-operation-phase
+    (:target :nonwoven-technical-textiles-plant-operations/PlantOperationPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a plant operation phase to the next state, subject to Governor approval."))
+
+  (action :nonwoven-technical-textiles-plant-operations/register-raw-material-lot
+    (:target :nonwoven-technical-textiles-plant-operations/RawMaterialLot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new raw material lot with supplier and traceability information."))
+
+  (action :nonwoven-technical-textiles-plant-operations/append-audit-entry
+    (:target :nonwoven-technical-textiles-plant-operations/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the audit ledger recording a state transition or decision."))
+
+)
