@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FabricProductionBatch } from './FabricProductionBatch.js';
+import type { Isic1399SchemeEntry } from './Isic1399SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProductionLine {
+export namespace Isic1399Receipt {
   export type PropertyKeys =
-    | 'batchId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
-    | 'formingCapability'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'lastMaintenanceAt'
-    | 'lineId'
-    | 'lineName'
-    | 'maxThroughputKgh'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly productionLines: $SingleLinkAccessor<FabricProductionBatch>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic1399SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly batchId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,45 +64,45 @@ export namespace ProductionLine {
     /**
      *   property status: active
      *
-     *   display name: 'FormingCapability'
-     */
-    readonly formingCapability: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastMaintenanceAt'
+     *   display name: 'ReceiptId'
      */
-    readonly lastMaintenanceAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'LineId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lineId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineName'
+     *   display name: 'RootCid'
      */
-    readonly lineName: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxThroughputKgh'
+     *   display name: 'SchemeEntryId'
      */
-    readonly maxThroughputKgh: $PropType['double'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,38 +115,44 @@ export namespace ProductionLine {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProductionLine, ProductionLine.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic1399Receipt, Isic1399Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProductionLine.Props = keyof ProductionLine.Props,
-  > = $Osdk.Instance<ProductionLine, OPTIONS, K>;
+    K extends keyof Isic1399Receipt.Props = keyof Isic1399Receipt.Props,
+  > = $Osdk.Instance<Isic1399Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProductionLine.Props = keyof ProductionLine.Props,
+    K extends keyof Isic1399Receipt.Props = keyof Isic1399Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProductionLine extends $ObjectTypeDefinition {
+export interface Isic1399Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProductionLine';
-  primaryKeyApiName: 'lineId';
+  apiName: 'Isic1399Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProductionLine.ObjectSet;
-    props: ProductionLine.Props;
-    linksType: ProductionLine.Links;
-    strictProps: ProductionLine.StrictProps;
-    requiredProps: 'lineId';
-    apiName: 'ProductionLine';
-    description: 'A physical forming-and-bonding line (needle-punched, spunbond, or meltblown) within the plant.';
-    displayName: 'Production Line';
+    objectSet: Isic1399Receipt.ObjectSet;
+    props: Isic1399Receipt.Props;
+    linksType: Isic1399Receipt.Links;
+    strictProps: Isic1399Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic1399Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-1399.';
+    displayName: 'ISIC-1399 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +160,24 @@ export interface ProductionLine extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      productionLines: $ObjectMetadata.Link<FabricProductionBatch, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic1399SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'lineId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'CanonicalTargetId'
        */
-      batchId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,45 +199,45 @@ export interface ProductionLine extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FormingCapability'
-       */
-      formingCapability: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'OntologyVerificationState'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastMaintenanceAt'
+       *   display name: 'ReceiptId'
        */
-      lastMaintenanceAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineId'
+       *   display name: 'RepositoryAnchorId'
        */
-      lineId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineName'
+       *   display name: 'RootCid'
        */
-      lineName: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxThroughputKgh'
+       *   display name: 'SchemeEntryId'
        */
-      maxThroughputKgh: $PropertyDef<'double', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,22 +250,28 @@ export interface ProductionLine extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ProductionLine';
+    rid: 'ri.Isic1399Receipt';
     status: 'ACTIVE';
-    titleProperty: 'lineId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProductionLine = {
+export const Isic1399Receipt = {
   type: 'object',
-  apiName: 'ProductionLine',
+  apiName: 'Isic1399Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'lineId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProductionLine',
+    rid: 'ri.Isic1399Receipt',
   },
-} satisfies ProductionLine & { internalDoNotUseMetadata: { rid: string } } as ProductionLine;
+} satisfies Isic1399Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic1399Receipt;
